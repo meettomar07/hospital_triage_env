@@ -1,0 +1,25 @@
+name: Notify Profile README
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  ping-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger profile README refresh
+        env:
+          README_SYNC_TOKEN: ${{ secrets.README_SYNC_TOKEN }}
+        run: |
+          if [ -z "$README_SYNC_TOKEN" ]; then
+            echo "::notice::README_SYNC_TOKEN secret not set yet; skipping profile README ping."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${README_SYNC_TOKEN}" \
+            https://api.github.com/repos/meettomar07/meettomar07/dispatches \
+            -d '{"event_type":"repo-updated","client_payload":{"repo":"'"${GITHUB_REPOSITORY}"'"}}'
